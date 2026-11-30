@@ -12,7 +12,7 @@ class FakeSoloudBackend implements SoloudBackend {
   FakeSoloudBackend();
 
   bool _initialized = false;
-  bool _failed = false;
+  final bool _failed = false;
   Object? _initError;
 
   @override
