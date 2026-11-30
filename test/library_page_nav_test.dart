@@ -7,7 +7,7 @@ import 'package:gamepads/gamepads.dart';
 import 'package:sigg_launcher/app_widget.dart';
 import 'package:sigg_launcher/screens/home/home.dart';
 import 'package:sigg_launcher/screens/home/pages/library_page.dart';
-import 'package:sigg_launcher/screens/home/widgets/games_row.dart';
+import 'package:sigg_launcher/screens/home/widgets/game_cover.dart';
 import 'package:sigg_launcher/screens/home/widgets/mock_games.dart';
 import 'package:sigg_launcher/services/bgm_player.dart';
 import 'package:sigg_launcher/services/game_run_state.dart';

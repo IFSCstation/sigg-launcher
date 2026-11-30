@@ -1,8 +1,8 @@
-import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:sigg_launcher/app_widget.dart';
+import 'package:sigg_launcher/screens/home/widgets/game_cover.dart';
 import 'package:sigg_launcher/screens/home/widgets/mock_games.dart';
 import 'package:sigg_launcher/services/game_launcher.dart';
 import 'package:sigg_launcher/services/game_loader.dart';
@@ -326,10 +326,11 @@ class _LibraryPageState extends State<LibraryPage> {
             final navRow = index ~/ columns + 1;
             return KeyedSubtree(
               key: _cellKeys[index],
-              child: _LibraryGameCard(
+              child: GameCover(
                 game: game,
                 width: cardWidth,
-                focused: _nav.row == navRow && _nav.col == index % columns,
+                selected: _nav.row == navRow && _nav.col == index % columns,
+                showGenre: true,
                 // Tap keeps the home-row behavior (select) and launches the
                 // game, while moving the D-pad cursor to the tapped card.
                 onTap: () {
@@ -361,156 +362,6 @@ class _LibraryHeader extends StatelessWidget {
           fontSize: 38,
           fontWeight: FontWeight.w500,
           letterSpacing: 0.2,
-        ),
-      ),
-    );
-  }
-}
-
-/// Portrait cover card: same gradient/art, hover/focus border+glow+scale as
-/// the home `GameCover`, plus the genre line used by the store cards.
-class _LibraryGameCard extends StatefulWidget {
-  const _LibraryGameCard({
-    required this.game,
-    required this.width,
-    required this.focused,
-    required this.onTap,
-  });
-
-  final GameEntry game;
-
-  /// Laid-out card width, used to size the image decode cache.
-  final double width;
-  final bool focused;
-  final VoidCallback onTap;
-
-  @override
-  State<_LibraryGameCard> createState() => _LibraryGameCardState();
-}
-
-class _LibraryGameCardState extends State<_LibraryGameCard> {
-  bool _hovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final game = widget.game;
-    final active = _hovered || widget.focused;
-    final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
-    final cacheWidth = math.max(1, (widget.width * devicePixelRatio).round());
-    final cacheHeight = math.max(
-      1,
-      ((widget.width / coverAspectRatio) * devicePixelRatio).round(),
-    );
-
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: AnimatedScale(
-          scale: active ? 1.04 : 1.0,
-          duration: const Duration(milliseconds: 150),
-          curve: Curves.easeOut,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 150),
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    border: active
-                        ? Border.all(color: game.color, width: 3)
-                        : null,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.45),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                      if (active)
-                        BoxShadow(
-                          color: game.color.withValues(alpha: 0.5),
-                          blurRadius: 20,
-                          spreadRadius: 2,
-                        ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(14),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                game.color,
-                                Color.lerp(game.color, Colors.black, 0.55)!,
-                              ],
-                            ),
-                          ),
-                        ),
-                        if (game.coverPath != null)
-                          Image.file(
-                            File(game.coverPath!),
-                            fit: BoxFit.cover,
-                            gaplessPlayback: true,
-                            cacheWidth: cacheWidth,
-                            cacheHeight: cacheHeight,
-                            filterQuality: FilterQuality.medium,
-                            errorBuilder: (context, error, stackTrace) =>
-                                const SizedBox.shrink(),
-                          )
-                        else if (game.imageAsset != null)
-                          Image.asset(
-                            game.imageAsset!,
-                            fit: BoxFit.cover,
-                            gaplessPlayback: true,
-                            cacheWidth: cacheWidth,
-                            cacheHeight: cacheHeight,
-                            filterQuality: FilterQuality.medium,
-                          )
-                        else if (game.imageUrl != null)
-                          Image.network(
-                            game.imageUrl!,
-                            fit: BoxFit.cover,
-                            gaplessPlayback: true,
-                            cacheWidth: cacheWidth,
-                            cacheHeight: cacheHeight,
-                            filterQuality: FilterQuality.medium,
-                            errorBuilder: (context, error, stackTrace) =>
-                                const SizedBox.shrink(),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                game.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              Text(
-                game.genre,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.bodySmall?.copyWith(
-                  color: Colors.white.withValues(alpha: 0.38),
-                ),
-              ),
-            ],
-          ),
         ),
       ),
     );

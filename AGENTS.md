@@ -18,7 +18,7 @@ Guidance for agents and humans working on `sigg_launcher`, a Flutter (Linux/GTK)
 - `lib/app_widget.dart` — `MaterialApp`, single route `/` → `Library`; theme defined here (`kScreenBackground = Color(0xFF0E1116)`, `focusColor: Colors.transparent`).
 - `lib/app_controller.dart` — ChangeNotifier singleton holding `users` + `currentUser`; rebuilt via `AnimatedBuilder` in `AppWidget`.
 - `lib/screens/home/home.dart` — `Library` screen. No vertical scroll; single fixed 1280x720 viewport (GTK header bar shrinks the Flutter viewheight, so layout uses `LayoutBuilder`). Owns `_selected` game, nav wiring, BGM trigger.
-- Widgets (`lib/screens/home/widgets/`): `header.dart`, `hero_banner.dart`, `games_row.dart` (+ `GameCover`, "Ver todos" card), `user_switcher.dart`, `user_widget.dart`, `clock.dart`, mock data (`mock_games.dart`, `mock_users.dart`).
+- Widgets (`lib/screens/home/widgets/`): `header.dart`, `hero_banner.dart`, `games_row.dart` (home row + "Ver todos" card), `game_cover.dart` (shared `GameCover` + `CoverStyle`, used by the home row and `LibraryPage`), `user_switcher.dart`, `user_widget.dart`, `clock.dart`, mock data (`mock_games.dart`, `mock_users.dart`).
 - Sub-pages: `lib/screens/home/pages/` (library, store, trophies, settings, achievements, repositories).
 - Services (`lib/services/`): `game_loader.dart`, `achievement_service.dart`, `bgm_player.dart`, `game_launcher.dart`, `nav_controller.dart`, `gamepad_nav.dart`, `avatar_loader.dart`, `window_service.dart`, `perf_logger.dart`, `fps_counter.dart`, `repository_service.dart`, `software_category.dart`, `package_installer.dart`, `software_registry.dart`.
 
