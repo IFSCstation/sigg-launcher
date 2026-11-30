@@ -168,7 +168,6 @@ class _SeeAllCardState extends State<_SeeAllCard> {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
-    final active = _hovered || widget.focused;
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -177,9 +176,9 @@ class _SeeAllCardState extends State<_SeeAllCard> {
       child: GestureDetector(
         onTap: widget.onTap,
         child: AnimatedScale(
-          scale: active ? 1.04 : 1.0,
-          duration: const Duration(milliseconds: 150),
-          curve: Curves.easeOut,
+          scale: _hovered ? CoverStyle.focusScale : 1.0,
+          duration: CoverStyle.duration,
+          curve: CoverStyle.curve,
           child: SizedBox(
             width: widget.width,
             child: Column(
@@ -189,33 +188,40 @@ class _SeeAllCardState extends State<_SeeAllCard> {
                 AspectRatio(
                   aspectRatio: coverAspectRatio,
                   child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 150),
+                    duration: CoverStyle.duration,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      boxShadow: active
-                          ? [
-                              BoxShadow(
-                                color: colorScheme.primary.withValues(
-                                  alpha: 0.55,
-                                ),
-                                blurRadius: 24,
-                                spreadRadius: 3,
-                              ),
-                            ]
+                      borderRadius: BorderRadius.circular(CoverStyle.radius),
+                      border: widget.focused
+                          ? Border.all(
+                              color: colorScheme.primary,
+                              width: CoverStyle.borderWidth,
+                            )
                           : null,
+                      boxShadow: [
+                        if (widget.focused)
+                          BoxShadow(
+                            color: colorScheme.primary.withValues(
+                              alpha: CoverStyle.selectedGlowAlpha,
+                            ),
+                            blurRadius: CoverStyle.selectedGlowBlur,
+                            spreadRadius: CoverStyle.selectedGlowSpread,
+                          ),
+                        if (_hovered)
+                          BoxShadow(
+                            color: colorScheme.primary.withValues(
+                              alpha: CoverStyle.hoverGlowAlpha,
+                            ),
+                            blurRadius: CoverStyle.hoverGlowBlur,
+                            spreadRadius: CoverStyle.hoverGlowSpread,
+                          ),
+                      ],
                     ),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(CoverStyle.radius),
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(CoverStyle.radius),
                           color: colorScheme.surfaceContainerHighest,
-                          border: Border.all(
-                            color: active
-                                ? colorScheme.primary
-                                : colorScheme.outlineVariant,
-                            width: active ? 3 : 2,
-                          ),
                         ),
                         child: Center(
                           child: Column(
