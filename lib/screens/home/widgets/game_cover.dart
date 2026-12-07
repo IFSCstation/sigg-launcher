@@ -54,10 +54,12 @@ class _GameCoverState extends State<GameCover> {
     final textTheme = Theme.of(context).textTheme;
     final color = widget.game.color;
     final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
-    final cacheWidth = math.max(1, (widget.width * devicePixelRatio).round());
+    // Cache at the maximum scale (hover/focus) to avoid any upscaling during animation
+    final maxScale = CoverStyle.focusScale;
+    final cacheWidth = math.max(1, (widget.width * maxScale * devicePixelRatio).round());
     final cacheHeight = math.max(
       1,
-      ((widget.width / coverAspectRatio) * devicePixelRatio).round(),
+      ((widget.width / coverAspectRatio) * maxScale * devicePixelRatio).round(),
     );
 
     return MouseRegion(
